@@ -1,0 +1,2 @@
+# oee-La-Serenissima-fg
+SISTEMA DE CONTROLE DE PERDAS NO PROCESSO
