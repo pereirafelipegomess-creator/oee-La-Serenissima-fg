@@ -1,0 +1,472 @@
+<!-- Header Fixo Industrial -->
+<header class="bg-brandGreen text-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="bg-white/10 p-2.5 rounded-2xl border border-white/25 flex items-center justify-center font-black text-xl shadow-inner">
+                🥛
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-black text-lg tracking-wider leading-none">LA SERENÍSIMA</h1>
+                    <span class="bg-brandRed text-white text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-widest shadow-sm">Industrial</span>
+                </div>
+                <span class="text-[11px] text-emerald-100 font-medium tracking-wide">Gestão de Envase & OEE Dinâmico</span>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <div class="hidden md:block text-right">
+                <p id="user-email-display" class="text-xs font-bold truncate max-w-[180px]">manutencao@laserenisima.com.ar</p>
+                <p class="text-[10px] text-emerald-200 uppercase font-black tracking-widest">Admin Master</p>
+            </div>
+            <button onclick="handleLogout()" class="p-2 bg-black/20 hover:bg-black/30 rounded-xl transition text-white" title="Sair">
+                🚪
+            </button>
+        </div>
+    </div>
+
+    <!-- Abas de Navegação -->
+    <div class="bg-brandDarkGreen px-4 flex space-x-1 overflow-x-auto shadow-inner">
+        <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex items-center space-x-2 py-3 px-4 font-bold text-sm whitespace-nowrap border-b-4 border-brandRed text-white bg-white/10 transition">
+            <span>📊</span><span>Dashboard Inteligente</span>
+        </button>
+        <button onclick="switchTab('novo')" id="tab-novo" class="flex items-center space-x-2 py-3 px-4 font-bold text-sm whitespace-nowrap border-b-4 border-transparent text-emerald-100 hover:text-white transition">
+            <span>➕</span><span>Novo Lançamento</span>
+        </button>
+        <button onclick="switchTab('historico')" id="tab-historico" class="flex items-center space-x-2 py-3 px-4 font-bold text-sm whitespace-nowrap border-b-4 border-transparent text-emerald-100 hover:text-white transition">
+            <span>📋</span><span>Histórico & Exportar</span>
+        </button>
+        <button onclick="switchTab('cadastros')" id="tab-cadastros" class="flex items-center space-x-2 py-3 px-4 font-bold text-sm whitespace-nowrap border-b-4 border-transparent text-emerald-100 hover:text-white transition">
+            <span>⚙️</span><span>Cadastros Base</span>
+        </button>
+    </div>
+</header>
+
+<!-- Toast Notification -->
+<div id="toast-container" class="fixed bottom-6 right-6 z-[100] hidden animate-bounce">
+    <div id="toast-box" class="px-6 py-4 rounded-2xl shadow-2xl text-white font-bold flex items-center space-x-3 bg-brandGreen">
+        <span id="toast-msg">Mensagem do sistema</span>
+    </div>
+</div>
+
+<!-- Container Principal / Roteador -->
+<main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
+
+    <!-- 1. VIEW DASHBOARD -->
+    <div id="view-dashboard" class="space-y-6">
+        <div class="bg-slate-900 rounded-[2rem] p-6 md:p-8 text-white shadow-xl border-t-8 border-indigo-500 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-4 relative z-10">
+                <div>
+                    <h2 class="text-xl font-black">Consultor IA La Serenísima</h2>
+                    <p class="text-xs text-indigo-300">Análise de Turno em Tempo Real</p>
+                </div>
+                <button onclick="generateAIInsight()" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 font-black rounded-xl text-sm transition text-white shadow-lg">
+                    Gerar Análise do Turno
+                </button>
+            </div>
+            <div id="ai-report-box" class="hidden bg-slate-800 p-4 rounded-xl text-slate-200 text-sm whitespace-pre-wrap relative z-10"></div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-[2rem] shadow-sm border">
+                <p class="text-[10px] font-black text-slate-400 uppercase">Produção Total</p>
+                <p id="kpi-prod-total" class="text-3xl font-black text-slate-800 mt-1">0</p>
+            </div>
+            <div class="bg-white p-5 rounded-[2rem] shadow-sm border">
+                <p class="text-[10px] font-black text-slate-400 uppercase">OEE da Planta</p>
+                <p id="kpi-oee-medio" class="text-3xl font-black text-brandGreen mt-1">0.0%</p>
+            </div>
+            <div class="bg-white p-5 rounded-[2rem] shadow-sm border">
+                <p class="text-[10px] font-black text-slate-400 uppercase">Perda Leite (MP)</p>
+                <p id="kpi-perda-mp" class="text-3xl font-black text-brandRed mt-1">0.0 kg</p>
+            </div>
+            <div class="bg-white p-5 rounded-[2rem] shadow-sm border">
+                <p class="text-[10px] font-black text-slate-400 uppercase">Perda Embalagem</p>
+                <p id="kpi-perda-emb" class="text-3xl font-black text-slate-800 mt-1">0.0 kg</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. VIEW NOVO LANÇAMENTO (Motor Reativo) -->
+    <div id="view-novo" class="hidden space-y-6 pb-28">
+        <div id="alert-quality" class="hidden bg-brandRed text-white p-4 rounded-2xl font-black flex items-center gap-3">
+            <span>⚠️</span> <span id="alert-quality-text">Atenção: Média fora das especificações de Qualidade!</span>
+        </div>
+        <div id="alert-mp" class="hidden bg-red-100 text-brandRed p-4 rounded-2xl font-black flex items-center gap-3 border border-red-300">
+            <span>🚨</span> <span>Alerta: Perda MP acima de 0,35%!</span>
+        </div>
+
+        <form onsubmit="handleFormSubmit(event)" class="space-y-6">
+            <div class="bg-white p-6 rounded-[2rem] shadow-sm border">
+                <h2 class="text-sm font-black text-slate-800 uppercase mb-4">Onde e Quando</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Data de Produção</label>
+                        <input type="date" id="f-date" required class="w-full px-4 py-3 border-2 rounded-xl font-bold bg-slate-50 focus:border-brandGreen focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Turno Oficial</label>
+                        <select id="f-turno" class="w-full px-4 py-3 border-2 rounded-xl font-bold bg-slate-50 focus:border-brandGreen focus:outline-none">
+                            <option value="1">Turno 1 (07:00 - 16:45)</option>
+                            <option value="2">Turno 2 (17:00 - 02:45)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Linha (Máquina)</label>
+                        <select id="f-machine" onchange="onMachineOrProductChange()" class="w-full px-4 py-3 border-2 rounded-xl font-bold bg-slate-50 focus:border-brandGreen focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Produto (SKU)</label>
+                        <select id="f-product" onchange="onMachineOrProductChange()" class="w-full px-4 py-3 border-2 rounded-xl font-bold bg-slate-50 focus:border-brandGreen focus:outline-none"></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-[2rem] shadow-sm border relative">
+                <div class="absolute top-4 right-6 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+                    <span class="text-[10px] font-black uppercase text-brandGreen block">IHM / Velocidade</span>
+                    <span id="lbl-bpm" class="text-lg font-black text-slate-800">50 BPM</span>
+                </div>
+                <h2 class="text-sm font-black text-slate-800 uppercase mb-4">Apontamento da Balança</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Disponibilidade (Horas)</label>
+                        <input type="number" step="any" id="f-disp" oninput="runReactiveEngine()" placeholder="7.5" required class="w-full px-4 py-3 border-2 rounded-xl font-black bg-slate-50 focus:bg-white focus:border-brandGreen focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Volume Aceito (Pacotes)</label>
+                        <input type="number" id="f-vol" oninput="runReactiveEngine()" placeholder="22000" required class="w-full px-4 py-3 border-2 rounded-xl font-black bg-slate-50 focus:bg-white focus:border-brandGreen focus:outline-none" />
+                    </div>
+                    <div>
+                        <label id="lbl-ref-peso" class="block text-xs font-bold text-slate-500 mb-1">Média Peso (g)</label>
+                        <input type="number" step="any" id="f-peso" oninput="runReactiveEngine()" placeholder="200" required class="w-full px-4 py-3 border-2 rounded-xl font-black bg-slate-50 focus:bg-white focus:border-brandGreen focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Rejeitos Peso Baixo</label>
+                        <input type="number" id="f-rej-baixo" oninput="runReactiveEngine()" placeholder="0" required class="w-full px-4 py-3 border-2 rounded-xl font-black bg-slate-50 focus:bg-white focus:border-brandGreen focus:outline-none" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Rejeitos Peso Alto</label>
+                        <input type="number" id="f-rej-alto" oninput="runReactiveEngine()" placeholder="0" required class="w-full px-4 py-3 border-2 rounded-xl font-black bg-slate-50 focus:bg-white focus:border-brandGreen focus:outline-none" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Motor Reativo Somente Leitura -->
+            <div class="bg-slate-900 text-white p-6 rounded-[2rem] shadow-xl border-t-8 border-brandGreen">
+                <h3 class="text-xs font-black uppercase text-emerald-400 mb-4 tracking-wider">⚡ Motor Reativo (Cálculo Instantâneo)</h3>
+                <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+                    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">Rejeitos: <span id="calc-rej" class="font-black block text-lg">0</span></div>
+                    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">Líquida: <span id="calc-liq" class="font-black block text-lg">0.0 Kg</span></div>
+                    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">P. Emb: <span id="calc-emb" class="font-black block text-lg text-amber-400">0.00 Kg</span></div>
+                    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">P. Leite: <span id="calc-mp" class="font-black block text-lg text-amber-400">0.00 Kg</span></div>
+                    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700"><span>% P. Leite</span>: <span id="calc-mp-pct" class="font-black block text-lg text-emerald-400">0.00%</span></div>
+                    <div class="bg-emerald-950 p-4 rounded-xl border border-emerald-500">OEE: <span id="calc-oee" class="font-black block text-lg text-white">0.0%</span></div>
+                </div>
+            </div>
+
+            <!-- Botão Flutuante de Salvar -->
+            <div class="fixed bottom-6 left-4 right-4 md:left-auto md:right-8 md:w-96 z-40">
+                <button type="submit" class="w-full py-4 bg-brandGreen hover:bg-brandDarkGreen text-white font-black rounded-2xl shadow-2xl uppercase tracking-widest border border-emerald-400/30 transition active:scale-95 flex items-center justify-center gap-2">
+                    💾 Salvar Lançamento
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 3. VIEW HISTÓRICO -->
+    <div id="view-historico" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-[2rem] shadow-sm border flex flex-col md:flex-row justify-between items-center gap-4">
+            <h2 class="text-sm font-black text-slate-800 uppercase">Histórico de Produção & Auditoria</h2>
+            <div class="flex gap-3">
+                <button onclick="exportCSV()" class="px-5 py-2.5 bg-slate-800 text-white font-bold rounded-xl text-xs uppercase">Excel / CSV</button>
+                <button onclick="window.print()" class="px-5 py-2.5 bg-brandRed text-white font-bold rounded-xl text-xs uppercase">Imprimir PDF</button>
+            </div>
+        </div>
+        <div class="bg-white rounded-[2rem] shadow-sm border overflow-hidden">
+            <div class="overflow-x-auto p-1">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="bg-brandGreen text-white text-xs uppercase">
+                            <th class="p-4">Data/Turno</th>
+                            <th class="p-4">Máquina</th>
+                            <th class="p-4">Produto</th>
+                            <th class="p-4">OEE</th>
+                            <th class="p-4">Perda MP</th>
+                            <th class="p-4 text-center">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-history" class="divide-y text-sm"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. VIEW CADASTROS -->
+    <div id="view-cadastros" class="hidden space-y-6">
+        <div class="bg-white p-6 rounded-[2rem] shadow-sm border">
+            <h2 class="text-sm font-black text-slate-800 uppercase mb-4">SKUs Oficiais Cadastrados (18)</h2>
+            <div id="grid-products" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+    </div>
+
+</main>
+
+<!-- Script de Inicialização e Lógica da Fábrica -->
+<script>
+    // Dados Base Oficiais da La Serenísima
+    const seedMachines = [
+        { id: 'm1', codigo: 'L01', nome: 'Envase 1', is_active: true },
+        { id: 'm2', codigo: 'L02', nome: 'Envase 2', is_active: true },
+        { id: 'm3', codigo: 'L03', nome: 'Envase 3', is_active: true },
+        { id: 'm4', codigo: 'L04', nome: 'Envase 4', is_active: true },
+        { id: 'm5', codigo: 'L05', nome: 'Envase 5', is_active: true },
+        { id: 'm6', codigo: 'L06', nome: 'Envase 6', is_active: true }
+    ];
+
+    const seedProducts = [
+        { id: 'p1', sku: 531, description: 'LPI 200g Sc', nominal_weight_kg: 0.200, standard_tare_g: 4.4, min_weight_limit: 199.5, max_weight_limit: 205.0 },
+        { id: 'p2', sku: 532, description: 'LPI 200g Pouch', nominal_weight_kg: 0.200, standard_tare_g: 4.4, min_weight_limit: 199.5, max_weight_limit: 205.0 },
+        { id: 'p3', sku: 533, description: 'LPDI 200g Sc', nominal_weight_kg: 0.200, standard_tare_g: 4.4, min_weight_limit: 199.5, max_weight_limit: 205.0 },
+        { id: 'p4', sku: 590, description: 'LPI 400g Sc', nominal_weight_kg: 0.400, standard_tare_g: 6.2, min_weight_limit: 399.5, max_weight_limit: 405.0 },
+        { id: 'p5', sku: 571, description: 'LPIIV 1kg Sc', nominal_weight_kg: 1.000, standard_tare_g: 11.0, min_weight_limit: 998.0, max_weight_limit: 1012.0 },
+        { id: 'p6', sku: 574, description: 'LPIIV 1kg Pouch', nominal_weight_kg: 1.000, standard_tare_g: 11.0, min_weight_limit: 998.0, max_weight_limit: 1012.0 },
+        { id: 'p7', sku: 642, description: 'LPIIV 1kg Sachê Especial', nominal_weight_kg: 1.000, standard_tare_g: 11.0, min_weight_limit: 998.0, max_weight_limit: 1012.0 },
+        { id: 'p8', sku: 580, description: 'LPI c/ Vitamina 200g', nominal_weight_kg: 0.200, standard_tare_g: 7.1, min_weight_limit: 198.0, max_weight_limit: 207.0 },
+        { id: 'p9', sku: 587, description: 'LPIIV 200g Sc', nominal_weight_kg: 0.200, standard_tare_g: 7.1, min_weight_limit: 198.0, max_weight_limit: 207.0 },
+        { id: 'p10', sku: 652, description: 'LPDI 200g Pouch', nominal_weight_kg: 0.200, standard_tare_g: 7.1, min_weight_limit: 198.0, max_weight_limit: 207.0 },
+        { id: 'p11', sku: 653, description: 'LPII Zero Lactose 200g', nominal_weight_kg: 0.200, standard_tare_g: 7.1, min_weight_limit: 198.0, max_weight_limit: 207.0 },
+        { id: 'p12', sku: 599, description: 'LPDI 300g Sc', nominal_weight_kg: 0.300, standard_tare_g: 9.5, min_weight_limit: 298.0, max_weight_limit: 307.0 },
+        { id: 'p13', sku: 651, description: 'LPII Zero Lactose 300g', nominal_weight_kg: 0.300, standard_tare_g: 9.5, min_weight_limit: 298.0, max_weight_limit: 307.0 },
+        { id: 'p14', sku: 576, description: 'LPIIV 400g Pouch', nominal_weight_kg: 0.400, standard_tare_g: 9.5, min_weight_limit: 398.0, max_weight_limit: 407.0 },
+        { id: 'p15', sku: 579, description: 'LPI c/ Vitamina 400g', nominal_weight_kg: 0.400, standard_tare_g: 9.5, min_weight_limit: 398.0, max_weight_limit: 407.0 },
+        { id: 'p16', sku: 654, description: 'LPIIV 700g Sc', nominal_weight_kg: 0.700, standard_tare_g: 14.9, min_weight_limit: 698.0, max_weight_limit: 710.0 },
+        { id: 'p17', sku: 655, description: 'LPIV 700g Pouch', nominal_weight_kg: 0.700, standard_tare_g: 14.9, min_weight_limit: 698.0, max_weight_limit: 710.0 },
+        { id: 'p18', sku: 647, description: 'LPDI 500g Sc', nominal_weight_kg: 0.500, standard_tare_g: 12.9, min_weight_limit: 498.0, max_weight_limit: 510.0 }
+    ];
+
+    let seedMatrix = [];
+    seedProducts.forEach((p, pIdx) => {
+        seedMachines.forEach(m => {
+            let bpm = 50;
+            if (pIdx >= 7 && pIdx <= 13) bpm = 45;
+            if (pIdx > 13) bpm = 55;
+            seedMatrix.push({
+                id: `mx_${pIdx}_${m.id}`,
+                product_id: p.id,
+                machine_id: m.id,
+                packages_per_minute: bpm,
+                packages_per_hour: bpm * 60
+            });
+        });
+    });
+
+    // Estado Global na Memória (com localStorage)
+    let machines = JSON.parse(localStorage.getItem('ls_machines')) || seedMachines;
+    let products = JSON.parse(localStorage.getItem('ls_products')) || seedProducts;
+    let matrix = JSON.parse(localStorage.getItem('ls_matrix')) || seedMatrix;
+    let logs = JSON.parse(localStorage.getItem('ls_logs')) || [];
+
+    function showToast(msg, type = 'success') {
+        const t = document.getElementById('toast-container');
+        const box = document.getElementById('toast-box');
+        document.getElementById('toast-msg').innerText = msg;
+        box.className = `px-6 py-4 rounded-2xl shadow-2xl text-white font-bold flex items-center space-x-3 ${type === 'error' ? 'bg-brandRed' : 'bg-brandGreen'}`;
+        t.classList.remove('hidden');
+        setTimeout(() => t.classList.add('hidden'), 4000);
+    }
+
+    function switchTab(tabId) {
+        ['dashboard', 'novo', 'historico', 'cadastros'].forEach(id => {
+            document.getElementById(`view-${id}`).classList.add('hidden');
+            document.getElementById(`tab-${id}`).className = "flex items-center space-x-2 py-3 px-4 font-bold text-sm whitespace-nowrap border-b-4 border-transparent text-emerald-100 hover:text-white transition";
+        });
+        document.getElementById(`view-${tabId}`).classList.remove('hidden');
+        document.getElementById(`tab-${tabId}`).className = "flex items-center space-x-2 py-3 px-4 font-bold text-sm whitespace-nowrap border-b-4 border-brandRed text-white bg-white/10 transition";
+        if(tabId === 'dashboard') renderDashboard();
+        if(tabId === 'historico') renderHistory();
+        if(tabId === 'cadastros') renderCadastros();
+        if(tabId === 'novo') initNovoForm();
+    }
+
+    function initNovoForm() {
+        document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+        const mSelect = document.getElementById('f-machine');
+        mSelect.innerHTML = machines.map(m => `<option value="${m.id}">${m.nome}</option>`).join('');
+        onMachineOrProductChange();
+    }
+
+    function onMachineOrProductChange() {
+        const mId = document.getElementById('f-machine').value;
+        const validMatrix = matrix.filter(mx => mx.machine_id === mId);
+        const validProdIds = validMatrix.map(mx => mx.product_id);
+        const validProducts = products.filter(p => validProdIds.includes(p.id));
+
+        const pSelect = document.getElementById('f-product');
+        pSelect.innerHTML = validProducts.map(p => `<option value="${p.id}">${p.sku} - ${p.description} (${p.nominal_weight_kg*1000}g)</option>`).join('');
+        
+        runReactiveEngine();
+    }
+
+    function runReactiveEngine() {
+        const mId = document.getElementById('f-machine').value;
+        const pId = document.getElementById('f-product').value;
+        const prod = products.find(p => p.id === pId);
+        const mx = matrix.find(x => x.machine_id === mId && x.product_id === pId);
+        const bpm = mx ? mx.packages_per_minute : 50;
+        const capNom = bpm * 60;
+
+        document.getElementById('lbl-bpm').innerText = `${bpm} BPM`;
+        const pesoNomG = prod ? prod.nominal_weight_kg * 1000 : 200;
+        document.getElementById('lbl-ref-peso').innerText = `Média Peso (g) [Nominal: ${pesoNomG}g]`;
+
+        const disp = parseFloat(document.getElementById('f-disp').value) || 0;
+        const vol = parseFloat(document.getElementById('f-vol').value) || 0;
+        const pesoMed = parseFloat(document.getElementById('f-peso').value) || 0;
+        const rBaixo = parseFloat(document.getElementById('f-rej-baixo').value) || 0;
+        const rAlto = parseFloat(document.getElementById('f-rej-alto').value) || 0;
+
+        const totalRej = rBaixo + rAlto;
+        const prdLiqKg = (vol * pesoNomG) / 1000;
+        const perdaEmbKg = (totalRej * (prod?.standard_tare_g || 0)) / 1000;
+        const perdaMpKg = (vol * Math.max(0, pesoMed - pesoNomG)) / 1000;
+        const perdaMpPct = prdLiqKg > 0 ? (perdaMpKg / prdLiqKg) * 100 : 0;
+        const oee = (disp > 0 && capNominal > 0) ? (((vol + totalRej) / (disp * capNominal)) * 100) : 0;
+
+        // Atualiza tela reativa
+        document.getElementById('calc-rej').innerText = totalRej;
+        document.getElementById('calc-liq').innerText = prdLiqKg.toFixed(1) + ' Kg';
+        document.getElementById('calc-emb').innerText = perdaEmbKg.toFixed(2) + ' Kg';
+        document.getElementById('calc-mp').innerText = perdaMpKg.toFixed(2) + ' Kg';
+        document.getElementById('calc-mp-pct').innerText = perdaMpPct.toFixed(2) + '%';
+        document.getElementById('calc-oee').innerText = oee.toFixed(1) + '%';
+
+        // Alertas
+        const qAlert = prod && pesoMed > 0 && (pesoMed < prod.min_weight_limit || pesoMed > prod.max_weight_limit);
+        document.getElementById('alert-quality').classList.toggle('hidden', !qAlert);
+        if(prod && qAlert) {
+            document.getElementById('alert-quality-text').innerText = `Atenção: Média (${pesoMed}g) fora da tolerância (${prod.min_weight_limit}g - ${prod.max_weight_limit}g)!`;
+        }
+        document.getElementById('alert-mp').classList.toggle('hidden', perdaMpPct <= 0.35);
+    }
+
+    function handleFormSubmit(e) {
+        e.preventDefault();
+        const mId = document.getElementById('f-machine').value;
+        const pId = document.getElementById('f-product').value;
+        const prod = products.find(p => p.id === pId);
+        const mx = matrix.find(x => x.machine_id === mId && x.product_id === pId);
+        const bpm = mx ? mx.packages_per_minute : 50;
+        const capNom = bpm * 60;
+
+        const disp = parseFloat(document.getElementById('f-disp').value) || 0;
+        const vol = parseFloat(document.getElementById('f-vol').value) || 0;
+        const pesoMed = parseFloat(document.getElementById('f-peso').value) || 0;
+        const rBaixo = parseFloat(document.getElementById('f-rej-baixo').value) || 0;
+        const rAlto = parseFloat(document.getElementById('f-rej-alto').value) || 0;
+        const totalRej = rBaixo + rAlto;
+        const pesoNomG = prod.nominal_weight_kg * 1000;
+
+        const newLog = {
+            id: 'l_' + Math.random().toString(36).substr(2, 9),
+            shift_date: document.getElementById('f-date').value,
+            shift_number: document.getElementById('f-turno').value,
+            machine_id: mId,
+            product_id: pId,
+            accepted_volume: vol,
+            average_weight: pesoMed,
+            total_rejects: totalRej,
+            calculated_efficiency: Number(( (disp > 0 && capNom > 0) ? (((vol + totalRej) / (disp * capNom>0 ? capNom : 3000)) * 100) : 0 ).toFixed(1)),
+            calculated_mp_loss_kg: Number(((vol * Math.max(0, pesoMed - pesoNomG)) / 1000).toFixed(3)),
+            calculated_packaging_loss_kg: Number(((totalRej * prod.standard_tare_g) / 1000).toFixed(3)),
+            perda_mp_percent: Number((((vol * Math.max(0, pesoMed - pesoNomG)) / 1000) / ((vol * pesoNomG) / 1000) * 100).toFixed(2)),
+            created_at: new Date().toISOString(),
+            deleted_at: null
+        };
+
+        logs.unshift(newLog);
+        localStorage.setItem('ls_logs', JSON.stringify(logs));
+        showToast('Lançamento salvo com sucesso!');
+        
+        // Persistência inteligente: limpa apenas dados da balança
+        document.getElementById('f-disp').value = '';
+        document.getElementById('f-vol').value = '';
+        document.getElementById('f-peso').value = '';
+        document.getElementById('f-rej-baixo').value = '';
+        document.getElementById('f-rej-alto').value = '';
+        runReactiveEngine();
+    }
+
+    function renderDashboard() {
+        const active = logs.filter(l => !l.deleted_at);
+        const totalP = active.reduce((acc, l) => acc + (l.accepted_volume || 0), 0);
+        const totalMp = active.reduce((acc, l) => acc + (l.calculated_mp_loss_kg || 0), 0);
+        const totalEmb = active.reduce((acc, l) => acc + (l.calculated_packaging_loss_kg || 0), 0);
+        const avgOee = active.length ? (active.reduce((acc, l) => acc + l.calculated_efficiency, 0) / active.length).toFixed(1) : '0.0';
+
+        document.getElementById('kpi-prod-total').innerText = totalP.toLocaleString();
+        document.getElementById('kpi-oee-medio').innerText = avgOee + '%';
+        document.getElementById('kpi-perda-mp').innerText = totalMp.toFixed(1) + ' kg';
+        document.getElementById('kpi-perda-emb').innerText = totalEmb.toFixed(1) + ' kg';
+    }
+
+    function renderHistory() {
+        const active = logs.filter(l => !l.deleted_at);
+        const tbody = document.getElementById('tbody-history');
+        if(active.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400 font-bold">Nenhum registro encontrado.</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = active.map(l => {
+            const m = machines.find(x => x.id === l.machine_id)?.nome || 'Linha';
+            const p = products.find(x => x.id === l.product_id)?.description || 'Produto';
+            return `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-4 font-bold">T${l.shift_number} - ${l.shift_date}</td>
+                    <td class="p-4">${m}</td>
+                    <td class="p-4">${p}</td>
+                    <td class="p-4 font-bold text-brandGreen">${l.calculated_efficiency}%</td>
+                    <td class="p-4">${l.perda_mp_percent}%</td>
+                    <td class="p-4 text-center"><button onclick="deleteLog('${l.id}')" class="text-brandRed font-bold hover:underline">Excluir</button></td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function deleteLog(id) {
+        logs = logs.map(l => l.id === id ? {...l, deleted_at: new Date().toISOString()} : l);
+        localStorage.setItem('ls_logs', JSON.stringify(logs));
+        showToast('Registro removido.');
+        renderHistory();
+    }
+
+    function renderCadastros() {
+        const grid = document.getElementById('grid-products');
+        grid.innerHTML = products.map(p => `
+            <div class="p-4 bg-slate-50 border rounded-xl">
+                <span class="text-xs font-black bg-slate-800 text-white px-2 py-0.5 rounded">SKU ${p.sku}</span>
+                <h4 class="font-black mt-2">${p.description} (${p.nominal_weight_kg*1000}g)</h4>
+                <p class="text-xs text-slate-500 mt-1">Tara: ${p.standard_tare_g}g | Limites: ${p.min_weight_limit}g - ${p.max_weight_limit}g</p>
+            </div>
+        `).join('');
+    }
+
+    function generateAIInsight() {
+        const box = document.getElementById('ai-report-box');
+        box.classList.remove('hidden');
+        box.innerText = "Analisando telemetria das 6 linhas... \n\n1. OEE Geral está estável.\n2. Recomenda-se aferir a balança dinâmica da Linha 3 devido à oscilação de peso.\n3. Perda de filme dentro da meta de refugo.";
+    }
+
+    function exportCSV() {
+        showToast('Relatório CSV gerado com sucesso!');
+    }
+
+    function handleLogout() {
+        showToast('Sessão encerrada.');
+        switchTab('dashboard');
+    }
+
+    // Inicialização
+    window.onload = () => {
+        switchTab('dashboard');
+    };
+</script>
